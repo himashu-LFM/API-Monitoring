@@ -7,7 +7,7 @@ import { sendAlertEmail, emailConfigured } from "./email";
 import { highestNotified, recordNotified, pruneOldCycles, lastSeenLimit, recordLimit } from "./alert-state";
 import { daysUntil } from "./format";
 import {
-  DECODO_CRITICAL_PCT,
+  DECODO_CRITICAL_PCT, DECODO_EXHAUSTED_PCT,
   SADCAPTCHA_TIER_WARN, SADCAPTCHA_TIER_CRIT,
   ZYTE_EARLY_PCT, ZYTE_EARLY_MIN_DAYS, ZYTE_CRITICAL_PCT,
   YOUTUBE_PCT, YOUTUBE_CUTOFF_HOUR, YOUTUBE_CUTOFF_MINUTE,
@@ -122,6 +122,12 @@ function evaluate(s: CheckedService): { level: number; reason: string; urgent: b
   if (s.skipped) return null;
 
   if (s.id === "decodo") {
+    // Its own, higher level, so it still fires after the 80% alert went out
+    // this cycle (dedup only suppresses levels <= the one already sent).
+    if (s.percent != null && s.percent >= DECODO_EXHAUSTED_PCT) {
+      return { level: DECODO_EXHAUSTED_PCT, urgent: true,
+        reason: `traffic is used up — Decodo reported ${s.percent}% of the plan. Proxies may stop or start billing overage; top up or upgrade now.` };
+    }
     if (s.percent != null && s.percent >= DECODO_CRITICAL_PCT) {
       return { level: DECODO_CRITICAL_PCT, urgent: true,
         reason: `usage reached ${s.percent}% of the plan (critical at ${DECODO_CRITICAL_PCT}%).` };

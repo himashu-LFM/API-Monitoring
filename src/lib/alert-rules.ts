@@ -9,6 +9,10 @@
 // ── Decodo ────────────────────────────────────────────────────
 // Critical alert the moment usage reaches this % of the plan.
 export const DECODO_CRITICAL_PCT = 80;
+// Second, separate alert when the plan is used up. Decodo sends its webhook at
+// 80% and again at 100%; without this the 100% one shared the 80% level and was
+// deduped away, so "traffic exhausted" never reached anyone.
+export const DECODO_EXHAUSTED_PCT = 100;
 
 // ── SadCaptcha (prepaid credits, no expiry) ──────────────────
 // Judged on credits REMAINING, in two descending tiers:
